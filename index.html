@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="一个专注于人工智能课程学习与知识整理的本地笔记应用。"
+    />
+    <title>AI 学习台 · 人工智能课程笔记</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M9 23.5 16 7l7 16.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11.8 18h8.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="24.5" cy="8" r="2.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <strong>AI 学习台</strong>
+            <span>Knowledge Studio</span>
+          </div>
+        </div>
+
+        <button class="new-note-button" id="new-note-button" type="button">
+          <span class="button-icon" data-icon="plus"></span>
+          新建笔记
+          <kbd>Ctrl N</kbd>
+        </button>
+
+        <nav class="primary-nav" aria-label="笔记分类">
+          <button class="nav-item is-active" type="button" data-view="all">
+            <span class="nav-label">
+              <span class="nav-icon" data-icon="notes"></span>
+              全部笔记
+            </span>
+            <span class="nav-count" id="all-count">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="favorites">
+            <span class="nav-label">
+              <span class="nav-icon" data-icon="star"></span>
+              收藏夹
+            </span>
+            <span class="nav-count" id="favorite-count">0</span>
+          </button>
+          <button class="nav-item" type="button" data-view="review">
+            <span class="nav-label">
+              <span class="nav-icon" data-icon="clock"></span>
+              待复习
+            </span>
+            <span class="nav-count" id="review-count">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-section">
+          <div class="section-heading">
+            <span>课程章节</span>
+            <button class="icon-button subtle" id="add-course-button" type="button" title="添加课程" aria-label="添加课程">
+              <span data-icon="plus"></span>
+            </button>
+          </div>
+          <div class="course-list" id="course-list"></div>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="storage-card">
+            <div class="storage-heading">
+              <span class="storage-icon" data-icon="shield"></span>
+              <span>本地自动保存</span>
+              <span class="status-dot"></span>
+            </div>
+            <p>笔记只保存在当前浏览器中，记得定期导出备份。</p>
+            <div class="storage-track">
+              <span id="storage-bar"></span>
+            </div>
+          </div>
+          <div class="utility-actions">
+            <button type="button" id="export-button">
+              <span data-icon="download"></span>
+              导出备份
+            </button>
+            <button type="button" id="import-button">
+              <span data-icon="upload"></span>
+              导入
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="mobile-brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M9 23.5 16 7l7 16.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M11.8 18h8.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="24.5" cy="8" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <strong>AI 学习台</strong>
+          </div>
+          <label class="search-box">
+            <span data-icon="search"></span>
+            <input id="search-input" type="search" placeholder="搜索标题、正文或标签…" autocomplete="off" />
+            <kbd>/</kbd>
+          </label>
+          <div class="topbar-meta">
+            <span class="today" id="today-label"></span>
+            <span class="divider"></span>
+            <span class="streak">
+              <span data-icon="spark"></span>
+              <span id="note-total">0</span> 篇知识
+            </span>
+          </div>
+        </header>
+
+        <div class="content-grid">
+          <section class="notes-column" aria-label="笔记列表">
+            <div class="notes-header">
+              <div>
+                <p class="eyebrow">MY KNOWLEDGE</p>
+                <h1 id="list-title">全部笔记</h1>
+              </div>
+              <button class="compact-new" id="compact-new-button" type="button" title="新建笔记" aria-label="新建笔记">
+                <span data-icon="plus"></span>
+              </button>
+            </div>
+
+            <div class="list-controls">
+              <span id="result-count">共 0 篇</span>
+              <label class="sort-control">
+                <span class="sr-only">排序方式</span>
+                <select id="sort-select">
+                  <option value="updated">最近编辑</option>
+                  <option value="created">最近创建</option>
+                  <option value="title">标题排序</option>
+                </select>
+                <span data-icon="chevron-down"></span>
+              </label>
+            </div>
+
+            <div class="note-list" id="note-list"></div>
+          </section>
+
+          <section class="editor-column" aria-label="笔记编辑区">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-orbit">
+                <span class="orbit-dot"></span>
+                <span class="orbit-core" data-icon="sparkles"></span>
+              </div>
+              <p class="eyebrow">CAPTURE AN IDEA</p>
+              <h2>把课堂灵感留在这里</h2>
+              <p>选择左侧笔记继续编辑，或创建一篇新笔记，开始构建你的 AI 知识库。</p>
+              <button type="button" id="empty-new-button">
+                <span data-icon="plus"></span>
+                写下第一篇笔记
+              </button>
+              <div class="shortcut-hints">
+                <span><kbd>Ctrl N</kbd> 新建</span>
+                <span><kbd>Ctrl S</kbd> 保存</span>
+                <span><kbd>Ctrl Enter</kbd> 预览</span>
+              </div>
+            </div>
+
+            <article class="note-editor is-hidden" id="note-editor">
+              <div class="editor-toolbar">
+                <div class="editor-identity">
+                  <span class="course-dot" id="course-dot"></span>
+                  <span id="editor-course">课程</span>
+                  <span class="slash">/</span>
+                  <span id="editor-section">章节</span>
+                </div>
+                <div class="editor-actions">
+                  <button class="icon-button" id="favorite-button" type="button" title="收藏" aria-label="收藏">
+                    <span data-icon="star"></span>
+                  </button>
+                  <button class="icon-button" id="download-note-button" type="button" title="导出 Markdown" aria-label="导出 Markdown">
+                    <span data-icon="download"></span>
+                  </button>
+                  <button class="icon-button danger-hover" id="delete-button" type="button" title="删除笔记" aria-label="删除笔记">
+                    <span data-icon="trash"></span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="editor-scroll">
+                <input
+                  class="title-input"
+                  id="title-input"
+                  type="text"
+                  placeholder="这篇笔记讲什么？"
+                  maxlength="120"
+                  aria-label="笔记标题"
+                />
+
+                <div class="note-meta">
+                  <label class="meta-field">
+                    <span>课程</span>
+                    <select id="course-select"></select>
+                  </label>
+                  <label class="meta-field">
+                    <span>章节</span>
+                    <input id="section-input" type="text" placeholder="例如：第 3 讲" maxlength="40" />
+                  </label>
+                  <label class="meta-field">
+                    <span>日期</span>
+                    <input id="date-input" type="date" />
+                  </label>
+                </div>
+
+                <div class="tag-editor" id="tag-editor">
+                  <span class="tag-icon" data-icon="tag"></span>
+                  <div class="tags" id="tag-list"></div>
+                  <input id="tag-input" type="text" placeholder="输入标签后回车" maxlength="20" aria-label="添加标签" />
+                </div>
+
+                <div class="review-banner" id="review-banner">
+                  <label>
+                    <input id="review-checkbox" type="checkbox" />
+                    <span class="custom-checkbox"><span data-icon="check"></span></span>
+                    <span>
+                      <strong>加入待复习</strong>
+                      <small>标记还没完全掌握的知识点</small>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="editor-modebar">
+                  <div class="mode-switch" role="group" aria-label="编辑模式">
+                    <button type="button" data-mode="edit" class="is-active">
+                      <span data-icon="edit"></span>编辑
+                    </button>
+                    <button type="button" data-mode="split">
+                      <span data-icon="columns"></span>分栏
+                    </button>
+                    <button type="button" data-mode="preview">
+                      <span data-icon="eye"></span>预览
+                    </button>
+                  </div>
+                  <span class="word-count" id="word-count">0 字</span>
+                </div>
+
+                <div class="writing-area mode-edit" id="writing-area">
+                  <textarea
+                    id="content-input"
+                    spellcheck="false"
+                    placeholder="从这里开始记录课堂内容…&#10;&#10;支持 Markdown：&#10;## 二级标题&#10;* 列表&#10;**重点内容**&#10;`代码`&#10;```python&#10;print(&quot;Hello, AI&quot;)&#10;```"
+                  ></textarea>
+                  <div class="markdown-preview" id="markdown-preview"></div>
+                </div>
+              </div>
+
+              <footer class="editor-footer">
+                <span class="save-state" id="save-state">
+                  <span data-icon="cloud-check"></span>
+                  已保存到本地
+                </span>
+                <span id="updated-time"></span>
+              </footer>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <dialog class="modal" id="course-dialog">
+      <form method="dialog" id="course-form">
+        <button class="modal-close" type="button" data-close-dialog="course-dialog" aria-label="关闭">
+          <span data-icon="x"></span>
+        </button>
+        <p class="eyebrow">NEW COURSE</p>
+        <h2>添加一门课程</h2>
+        <p class="modal-copy">课程会出现在侧边栏和笔记的课程选择器中。</p>
+        <label class="dialog-field">
+          <span>课程名称</span>
+          <input id="course-name-input" type="text" placeholder="例如：自然语言处理" maxlength="30" required />
+        </label>
+        <div class="modal-actions">
+          <button class="button-secondary" type="button" data-close-dialog="course-dialog">取消</button>
+          <button class="button-primary" type="submit">添加课程</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal danger-modal" id="delete-dialog">
+      <form method="dialog" id="delete-form">
+        <div class="danger-symbol"><span data-icon="trash"></span></div>
+        <h2>删除这篇笔记？</h2>
+        <p class="modal-copy">删除后无法撤销。建议在删除前先导出需要保留的内容。</p>
+        <div class="modal-actions">
+          <button class="button-secondary" type="button" data-close-dialog="delete-dialog">保留笔记</button>
+          <button class="button-danger" type="submit">确认删除</button>
+        </div>
+      </form>
+    </dialog>
+
+    <input id="import-file" type="file" accept="application/json,.json" hidden />
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
