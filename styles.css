@@ -420,6 +420,17 @@ svg {
   box-shadow: 0 0 8px rgba(223, 251, 103, 0.7);
 }
 
+.status-dot.is-syncing {
+  background: #f3bd55;
+  box-shadow: 0 0 8px rgba(243, 189, 85, 0.65);
+  animation: pulse 900ms ease infinite;
+}
+
+.status-dot.is-offline {
+  background: #ff8f71;
+  box-shadow: 0 0 8px rgba(255, 143, 113, 0.55);
+}
+
 .storage-card p {
   margin: 7px 0 9px;
   color: #737f91;
@@ -441,6 +452,31 @@ svg {
   background: var(--lime);
   border-radius: inherit;
   transition: width 250ms ease;
+}
+
+.storage-sync-button {
+  width: 100%;
+  margin-top: 8px;
+  padding: 5px 8px;
+  color: #aeb8c6;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 7px;
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.storage-sync-button:hover {
+  color: var(--lime);
+  background: rgba(223, 251, 103, 0.055);
+  border-color: rgba(223, 251, 103, 0.18);
+}
+
+.storage-sync-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 
 .utility-actions {
@@ -1455,6 +1491,16 @@ kbd {
 
 .save-state.is-saving svg {
   animation: pulse 900ms ease infinite;
+}
+
+.save-state.is-offline,
+.save-state.is-error {
+  color: #a85b43;
+}
+
+.save-state.is-offline svg,
+.save-state.is-error svg {
+  color: #d87555;
 }
 
 @keyframes pulse {
