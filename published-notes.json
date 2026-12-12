@@ -1,1 +1,94 @@
-{}
+{
+    "version":  1,
+    "publishedAt":  "2026-12-12T12:25:05.8068423Z",
+    "state":  {
+                  "notes":  [
+                                {
+                                    "id":  "3b60f8bb-390b-442a-84ed-d87e04631786",
+                                    "title":  "未命名笔记",
+                                    "course":  "课程导读",
+                                    "section":  "",
+                                    "date":  "2026-12-12",
+                                    "tags":  [
+
+                                             ],
+                                    "favorite":  false,
+                                    "needsReview":  false,
+                                    "createdAt":  "2026-12-12T12:23:40.310Z",
+                                    "updatedAt":  "2026-12-12T12:23:43.166Z",
+                                    "content":  "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"
+                                },
+                                {
+                                    "id":  "d680d0cc-d0b9-4fc7-b8b1-8743b35e8f67",
+                                    "title":  "使用GitHub部署上线",
+                                    "course":  "Github的使用",
+                                    "section":  "",
+                                    "date":  "2026-12-12",
+                                    "tags":  [
+
+                                             ],
+                                    "favorite":  false,
+                                    "needsReview":  false,
+                                    "createdAt":  "2026-12-12T11:51:57.695Z",
+                                    "updatedAt":  "2026-12-12T11:52:37.602Z",
+                                    "content":  "1.基本功能概念\nCode：看代码、管理文件、切换分支\nIssues：bug、任务、待办\nPR：代码合并、协作提交\nSettings：所有配置、Pages 部署入口\nFork：复制仓库\nStar：收藏仓库\n2.使用codex将项目部署上线。\n提示词：将该项目部署到GitHub page网页上使任何人可以通过网站直接访问。\n3.大模型技能（Skill）\n大模型技能（Agent Skill）是大模型 / 智能体可复用的模块化能力扩展包。由规则文档、执行脚本、资源配置组成（核心为 SKILL.md 清单文件），作用是在不改动模型本身、不额外写代码的前提下，给大模型新增专业执行能力。\n常见技能能力类型：文件解析、代码工程、终端操作、数据分析、网页搜索、长文本处理、绘图、Git 仓库管理等。"
+                                },
+                                {
+                                    "id":  "cad7d68a-ef26-4960-bbb9-a965eb74ce21",
+                                    "title":  "Codex接入 DeepSeek-V4.1-Flash",
+                                    "course":  "API的部署",
+                                    "section":  "",
+                                    "date":  "2026-12-12",
+                                    "tags":  [
+
+                                             ],
+                                    "favorite":  false,
+                                    "needsReview":  false,
+                                    "createdAt":  "2026-12-12T11:50:30.951Z",
+                                    "updatedAt":  "2026-12-12T11:51:17.804Z",
+                                    "content":  "1. 前置准备\n   - 准备 DeepSeek 账号、可用 API Key，账户余额充足\n   - 装好 Codex\n2. 运行一键脚本\n   - Windows PowerShell：\n                       irm https://cdn.deepseek.com/api-docs/codex-deepseek-setup-en.ps1 | iex\n   - 运行后选择对应选项，粘贴 API Key\n3. 验证使用\n   - 重启 Codex 客户端\n   - 新建对话，确认选中 deepseek-flash\n   - 发送任务测试连通性\n4. 常见报错\n   - 401：密钥错误\n   - 找不到模型：检查版本、重启软件"
+                                },
+                                {
+                                    "id":  "23c80926-00ca-4b63-97fa-06dd23d943c9",
+                                    "title":  "主流模型",
+                                    "course":  "人工智能认识",
+                                    "section":  "",
+                                    "date":  "2026-12-12",
+                                    "tags":  [
+
+                                             ],
+                                    "favorite":  false,
+                                    "needsReview":  false,
+                                    "createdAt":  "2026-12-12T11:49:39.991Z",
+                                    "updatedAt":  "2026-12-12T11:50:00.195Z",
+                                    "content":  "### 1. 国内主流\n- **豆包（字节跳动）**：通用对话、文档处理、代码、图文，学习和日常开发都好用；\n- **文心一言（百度）**：多模态，知识检索、文案、工业场景应用较多；\n- **通义千问（阿里）**：通用 + 企业开发，配套很多 API 工具；\n- **Kimi（月之暗面）**：长文本阅读，擅长读长论文、长文档；\n- **DeepSeek（深度求索）**：代码能力突出，开源版本很受开发者欢迎；\n### 2. 海外主流\n- **OpenAI 系列：GPT 系列（GPT-4o、GPT-4.1 等）**，Codex 侧重代码开发；\n- **Claude（Anthropic）**：超大上下文窗口，适合长文档、合同、论文分析；\n- **Gemini（Google 谷歌）**：原生多模态，图文音视频理解能力强；"
+                                },
+                                {
+                                    "id":  "33781b38-dc9a-41fe-9b08-9206cf067566",
+                                    "title":  "大语言模型",
+                                    "course":  "人工智能认识",
+                                    "section":  "",
+                                    "date":  "2026-12-12",
+                                    "tags":  [
+
+                                             ],
+                                    "favorite":  false,
+                                    "needsReview":  false,
+                                    "createdAt":  "2026-12-12T11:49:15.512Z",
+                                    "updatedAt":  "2026-12-12T12:12:44.172Z",
+                                    "content":  "# 大语言模型 笔记\n## 一、大语言模型（LLM）定义\n大语言模型，英文 Large Language Model，简称 LLM，是基于**Transformer 架构**、在海量文本数据上预训练得到的大规模神经网络。\n它通过学习文字之间的统计与语义规律，理解自然语言，完成文本生成、问答、翻译、总结、代码编写、逻辑推理等任务。\n核心特点：\n1. 参数量规模巨大，具备很强的泛化能力；\n2. 属于生成式 AI，不是简单检索匹配；\n3. 可以通过提示词（Prompt）、微调、对齐等方式适配不同任务。\n\n\n\n\n\n\n\n\n"
+                                }
+                            ],
+                  "courses":  [
+                                  "课程导读",
+                                  "人工智能认识",
+                                  "API的部署",
+                                  "Github的使用"
+                              ],
+                  "tombstones":  {
+                                     "0b40627e-fc95-4342-94ed-8854d1dc7fb5":  "2026-12-12T11:46:53.072Z",
+                                     "f43ae5cf-7f7b-45fe-a6b3-470d7e322818":  "2026-12-12T11:48:01.855Z",
+                                     "bfc7461a-a964-4a73-b4f2-97f0b9e8539c":  "2026-12-12T11:48:43.630Z"
+                                 }
+              }
+}
