@@ -2,6 +2,11 @@ const STORAGE_KEY = "ai-knowledge-studio:v1";
 const SYNC_META_KEY = "ai-knowledge-studio:sync:v1";
 const LEGACY_CLEANUP_KEY = "ai-knowledge-studio:legacy-demo-cleanup:v2";
 const API_STATE_URL = "./api/state";
+const PUBLISHED_STATE_URL = "./published-notes.json";
+const GITHUB_REPO_OWNER = "Luochen-zxj";
+const GITHUB_REPO_NAME = "ai-study-notes";
+const GITHUB_CONTENT_PATH = "published-notes.json";
+const PUBLISH_TOKEN_KEY = "ai-knowledge-studio:github-publish-token";
 const IS_STATIC_HOST =
   location.protocol === "file:" || /\.github\.io$/i.test(location.hostname);
 const LEGACY_SEED_NOTE_IDS = new Set([
@@ -153,6 +158,7 @@ async function initialize() {
 
   if (IS_STATIC_HOST) {
     setSyncUi("local");
+    await loadPublishedState();
   } else {
     await loadRemoteState();
     startRemotePolling();
@@ -398,6 +404,105 @@ async function pullRemoteState(showFeedback = false) {
   }
 }
 
+async function loadPublishedState() {
+  try {
+    const response = await fetch(`${PUBLISHED_STATE_URL}?t=${Date.now()}`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!response.ok) return false;
+
+    const payload = await readJsonResponse(response);
+    const published = normalizeState(payload?.state || payload);
+    if (!published.notes.length && !published.courses.length) return false;
+
+    const hasLocalContent = state.notes.length > 0 || state.courses.length > 0;
+    state = hasLocalContent ? mergeStates(state, published) : published;
+    activeNoteId =
+      state.notes.find((note) => note.id === activeNoteId)?.id ??
+      state.notes[0]?.id ??
+      null;
+    persistLocalState();
+    renderAll();
+    if (activeNoteId) openNote(activeNoteId);
+    else showEmptyState();
+    return true;
+  } catch (error) {
+    console.warn("Unable to load published notes:", error);
+    return false;
+  }
+}
+
+async function publishToGitHub() {
+  let token = sessionStorage.getItem(PUBLISH_TOKEN_KEY);
+  if (!token) {
+    token = window.prompt(
+      "请输入 GitHub Fine-grained token。\n" +
+        "需要只授权 Luochen-zxj/ai-study-notes 仓库，并给予 Contents: Read and write 权限。\n" +
+        "令牌只保存在当前浏览器会话中。",
+    );
+    if (!token?.trim()) return false;
+    token = token.trim();
+    sessionStorage.setItem(PUBLISH_TOKEN_KEY, token);
+  }
+
+  setSyncUi("syncing", "正在发布笔记到 GitHub…");
+  try {
+    const apiUrl = `https://api.github.com/repos/${GITHUB_REPO_OWNER}/${GITHUB_REPO_NAME}/contents/${GITHUB_CONTENT_PATH}`;
+    const headers = {
+      Accept: "application/vnd.github+json",
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    };
+    let sha;
+    const existingResponse = await fetch(`${apiUrl}?ref=main`, { headers });
+    if (existingResponse.ok) {
+      const existing = await existingResponse.json();
+      sha = existing.sha;
+    } else if (existingResponse.status !== 404) {
+      throw new Error(`读取线上笔记失败（${existingResponse.status}）`);
+    }
+
+    const published = {
+      version: 1,
+      publishedAt: new Date().toISOString(),
+      state,
+    };
+    const encoded = toBase64Utf8(JSON.stringify(published, null, 2));
+    const publishResponse = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({
+        message: "Publish notes from AI 学习台",
+        content: encoded,
+        branch: "main",
+        ...(sha ? { sha } : {}),
+      }),
+    });
+    const result = await readJsonResponse(publishResponse);
+    if (!publishResponse.ok) {
+      throw new Error(result?.message || `发布失败（${publishResponse.status}）`);
+    }
+
+    sessionStorage.removeItem(PUBLISH_TOKEN_KEY);
+    setSyncUi("published");
+    toast("笔记已发布，GitHub Pages 约 1 分钟后更新");
+    return true;
+  } catch (error) {
+    sessionStorage.removeItem(PUBLISH_TOKEN_KEY);
+    setSyncUi("error", `发布失败：${error.message}`);
+    toast(`发布失败：${error.message}`, "error");
+    return false;
+  }
+}
+
+function toBase64Utf8(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
 async function readJsonResponse(response) {
   try {
     return await response.json();
@@ -494,15 +599,26 @@ function writeSyncMeta(revision, dirty) {
 function setSyncUi(status, message = "") {
   elements.syncStatusDot.classList.remove("is-syncing", "is-offline");
   elements.saveState.classList.remove("is-saving", "is-offline", "is-error");
-  elements.syncNowButton.disabled = IS_STATIC_HOST;
-  elements.syncNowButton.hidden = IS_STATIC_HOST;
+  elements.syncNowButton.disabled = false;
+  elements.syncNowButton.hidden = false;
 
   if (status === "local") {
     elements.storageHeadingText.textContent = "浏览器自动保存";
     elements.syncStatusDot.title = "保存在当前浏览器";
     elements.storageCopy.textContent =
-      "公开版为静态网站，笔记保存在当前浏览器，可随时导出备份。";
+      "笔记先保存在此浏览器；点击下方按钮可发布给所有访客查看。";
     elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 已保存到此浏览器`;
+    elements.syncNowButton.textContent = "发布到线上";
+    return;
+  }
+
+  if (status === "published") {
+    elements.storageHeadingText.textContent = "已发布到 GitHub";
+    elements.syncStatusDot.title = "公开网站正在更新";
+    elements.storageCopy.textContent =
+      "发布成功，GitHub Pages 通常会在约 1 分钟内显示最新笔记。";
+    elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 已发布到线上`;
+    elements.syncNowButton.textContent = "重新发布";
     return;
   }
 
@@ -1291,7 +1407,10 @@ function bindEvents() {
   document.querySelector("#delete-button").addEventListener("click", () => elements.deleteDialog.showModal());
   document.querySelector("#favorite-button").addEventListener("click", toggleFavorite);
   elements.syncNowButton.addEventListener("click", async () => {
-    if (IS_STATIC_HOST) return;
+    if (IS_STATIC_HOST) {
+      await publishToGitHub();
+      return;
+    }
     window.clearTimeout(saveTimer);
     if (hasUnsyncedChanges) {
       await flushRemoteSave(true);
