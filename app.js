@@ -1,4 +1,23 @@
 const STORAGE_KEY = "ai-knowledge-studio:v1";
+const SYNC_META_KEY = "ai-knowledge-studio:sync:v1";
+const LEGACY_CLEANUP_KEY = "ai-knowledge-studio:legacy-demo-cleanup:v2";
+const API_STATE_URL = "./api/state";
+const IS_STATIC_HOST =
+  location.protocol === "file:" || /\.github\.io$/i.test(location.hostname);
+const LEGACY_SEED_NOTE_IDS = new Set([
+  "seed-overview",
+  "seed-ml",
+  "seed-transformer",
+  "seed-prompt",
+  "seed-rag",
+]);
+const LEGACY_SEED_COURSES = new Set([
+  "课程导读",
+  "机器学习",
+  "深度学习",
+  "大模型与提示工程",
+  "应用实践",
+]);
 
 const COURSE_COLORS = [
   "#dffb67",
@@ -40,202 +59,6 @@ const iconKeyMap = {
   "star-filled": "starFilled",
 };
 
-const starterNotes = [
-  {
-    id: "seed-overview",
-    title: "人工智能导论：从图灵测试到大模型",
-    course: "课程导读",
-    section: "第 1 讲",
-    date: todayISO(),
-    tags: ["AI基础", "发展史"],
-    favorite: true,
-    needsReview: false,
-    createdAt: daysAgoISO(2),
-    updatedAt: daysAgoISO(0, -10),
-    content: `## 什么是人工智能
-
-人工智能（Artificial Intelligence）是研究如何让机器表现出智能行为的一门学科。它关注的不是“机器是否像人一样思考”，而是**如何设计系统完成感知、推理、学习与决策**。
-
-> 课堂提示：区分“智能能力”“实现方法”和“应用场景”三个层次。
-
-## 三次关键浪潮
-
-1. **符号主义阶段**：以逻辑推理和专家系统为核心。
-2. **统计学习阶段**：数据驱动方法逐渐成为主流。
-3. **深度学习与大模型阶段**：算力、数据与模型规模共同推动能力跃迁。
-
-## 本课程知识地图
-
-- 机器学习基础：回归、分类、聚类与评估
-- 神经网络：反向传播、CNN、RNN、Transformer
-- 大语言模型：预训练、对齐、提示工程与 RAG
-- 应用实践：智能体、多模态与负责任的 AI
-
-\`\`\`text
-数据 → 模型 → 训练 → 评估 → 部署 → 反馈
-\`\`\`
-
-## 待补充
-
-- [ ] 整理图灵测试与中文屋实验的区别
-- [ ] 补充弱人工智能与强人工智能的典型例子`,
-  },
-  {
-    id: "seed-ml",
-    title: "监督学习：从训练集到泛化能力",
-    course: "机器学习",
-    section: "第 3 讲",
-    date: daysAgoISO(1),
-    tags: ["监督学习", "模型评估"],
-    favorite: false,
-    needsReview: true,
-    createdAt: daysAgoISO(1),
-    updatedAt: daysAgoISO(1, -35),
-    content: `## 核心问题
-
-监督学习的目标是在给定输入 $x$ 与标签 $y$ 的样本中学习映射函数 $f(x)$，并让它在**未见数据**上仍然表现良好。
-
-## 常见任务
-
-| 任务 | 输出 | 示例 |
-| --- | --- | --- |
-| 回归 | 连续数值 | 房价预测 |
-| 分类 | 离散类别 | 垃圾邮件识别 |
-
-## 偏差与方差
-
-- **欠拟合**：模型过于简单，训练误差和验证误差都高。
-- **过拟合**：模型记住训练数据，训练误差低但验证误差高。
-- 正则化、交叉验证和更多高质量数据都可以缓解过拟合。
-
-## 课堂例子
-
-用 5 折交叉验证比较不同模型。每次保留一折作为验证集，其余四折用于训练，最后对 5 次结果取平均。
-
-\`\`\`python
-from sklearn.model_selection import cross_val_score
-
-scores = cross_val_score(model, X, y, cv=5)
-print(scores.mean())
-\`\`\`
-
-> 重点：测试集只在最终评估时使用，不能参与模型选择。`,
-  },
-  {
-    id: "seed-transformer",
-    title: "Transformer 与注意力机制",
-    course: "深度学习",
-    section: "第 6 讲",
-    date: daysAgoISO(3),
-    tags: ["Transformer", "Attention"],
-    favorite: true,
-    needsReview: true,
-    createdAt: daysAgoISO(3),
-    updatedAt: daysAgoISO(2, -5),
-    content: `## 为什么需要注意力
-
-RNN 需要按顺序处理序列，长距离依赖容易衰减。注意力机制允许模型直接建立任意两个位置之间的联系，并且更适合并行计算。
-
-## 缩放点积注意力
-
-注意力可以理解为“查询”与“键”的匹配过程：
-
-$$ Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V $$
-
-- **Q（Query）**：当前要寻找什么信息
-- **K（Key）**：每个位置的索引或标签
-- **V（Value）**：真正被聚合的信息
-
-## 多头注意力
-
-多个注意力头在不同子空间里学习关系，再将结果拼接。不同头可能分别关注语法、指代或远距离依赖。
-
-## 位置编码
-
-自注意力本身不包含顺序信息，因此需要位置编码。原始 Transformer 使用正弦位置编码，现代模型也常采用 RoPE 等方法。
-
-## 疑问
-
-- [ ] 多头注意力中各个头真的具有可解释的分工吗？
-- [ ] 补画 Encoder-Decoder 的完整数据流`,
-  },
-  {
-    id: "seed-prompt",
-    title: "提示工程：让模型输出更可靠的六条原则",
-    course: "大模型与提示工程",
-    section: "第 8 讲",
-    date: daysAgoISO(5),
-    tags: ["Prompt", "LLM"],
-    favorite: false,
-    needsReview: false,
-    createdAt: daysAgoISO(5),
-    updatedAt: daysAgoISO(4, -20),
-    content: `## 好提示词的基本结构
-
-1. **明确任务**：说明希望模型完成什么。
-2. **提供背景**：补充角色、对象、目的和限制条件。
-3. **给出示例**：用少量示例约束输出格式。
-4. **定义格式**：明确长度、结构或字段。
-5. **设置边界**：说明不能做什么、信息不足时如何处理。
-6. **迭代验证**：通过小规模测试发现歧义并修改。
-
-## 对比示例
-
-较弱的提示：
-
-> 总结一下这篇文章。
-
-更明确的提示：
-
-> 你是产品研究助理。请将以下文章总结为 3 个核心观点，每个观点不超过 40 字，并列出 2 个仍待验证的问题。如果原文没有相关证据，请明确写“原文未提及”。
-
-## 常见误区
-
-- 把“更详细”误认为“更清楚”
-- 在同一提示里堆叠相互冲突的目标
-- 只检查一个成功样例，没有测试边界输入
-- 将模型生成的流畅文本误当作事实证据
-
-> 提示工程不是寻找一句万能咒语，而是清楚地定义任务并进行系统化测试。`,
-  },
-  {
-    id: "seed-rag",
-    title: "RAG 应用架构：检索、增强与生成",
-    course: "应用实践",
-    section: "第 10 讲",
-    date: todayISO(),
-    tags: ["RAG", "工程实践"],
-    favorite: false,
-    needsReview: true,
-    createdAt: daysAgoISO(0),
-    updatedAt: todayISO(),
-    content: `## RAG 解决什么问题
-
-检索增强生成（Retrieval-Augmented Generation）在生成答案前，从外部知识库中检索相关内容，并将其作为上下文提供给大模型。
-
-## 基础流程
-
-1. 文档解析与清洗
-2. 文本切分并生成向量
-3. 用户问题向量化
-4. 检索相关片段，可选重排序
-5. 将上下文与问题组合为提示词
-6. 生成答案并附上引用
-
-## 工程关注点
-
-- **切分策略**：块太小会丢上下文，块太大则引入噪声。
-- **混合检索**：向量检索与关键词检索各有优势。
-- **重排序**：先召回较多候选，再用重排序模型精选。
-- **可观测性**：记录检索结果、提示词、耗时与用户反馈。
-- **安全与权限**：确保检索阶段就遵守文档访问控制。
-
-## 评估指标
-
-分别评估检索质量和生成质量，不要只看最终答案是否“看起来不错”。`,
-  },
-];
-
 function todayISO() {
   const date = new Date();
   return [
@@ -259,6 +82,12 @@ let activeNoteId = state.notes[0]?.id ?? null;
 let searchQuery = "";
 let saveTimer = null;
 let isHydratingEditor = false;
+let serverRevision = 0;
+let remoteSavePromise = null;
+let pendingRemoteSave = false;
+let isOnlineMode = false;
+let hasUnsyncedChanges = false;
+let remotePollTimer = null;
 
 const elements = {
   allCount: document.querySelector("#all-count"),
@@ -273,6 +102,10 @@ const elements = {
   searchInput: document.querySelector("#search-input"),
   todayLabel: document.querySelector("#today-label"),
   storageBar: document.querySelector("#storage-bar"),
+  storageHeadingText: document.querySelector("#storage-heading-text"),
+  storageCopy: document.querySelector("#storage-copy"),
+  syncStatusDot: document.querySelector("#sync-status-dot"),
+  syncNowButton: document.querySelector("#sync-now-button"),
   emptyState: document.querySelector("#empty-state"),
   editor: document.querySelector("#note-editor"),
   editorCourse: document.querySelector("#editor-course"),
@@ -301,7 +134,7 @@ const elements = {
 
 initialize();
 
-function initialize() {
+async function initialize() {
   hydrateIcons();
   elements.todayLabel.textContent = new Intl.DateTimeFormat("zh-CN", {
     month: "long",
@@ -317,48 +150,414 @@ function initialize() {
   } else {
     showEmptyState();
   }
+
+  if (IS_STATIC_HOST) {
+    setSyncUi("local");
+  } else {
+    await loadRemoteState();
+    startRemotePolling();
+  }
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return {
-        notes: structuredClone(starterNotes),
-        courses: ["课程导读", "机器学习", "深度学习", "大模型与提示工程", "应用实践"],
-      };
+      return createInitialState();
     }
 
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed.notes) || !Array.isArray(parsed.courses)) {
       throw new Error("Invalid local data");
     }
-    return parsed;
+    const normalized = normalizeState(parsed);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+    return normalized;
   } catch (error) {
     console.warn("Unable to load saved notes:", error);
-    return {
-      notes: structuredClone(starterNotes),
-      courses: ["课程导读", "机器学习", "深度学习", "大模型与提示工程", "应用实践"],
-    };
+    return createInitialState();
   }
 }
 
-function saveState(showFeedback = false) {
+function createInitialState() {
+  return {
+    notes: [],
+    courses: [],
+    tombstones: {},
+  };
+}
+
+function persistLocalState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   updateStorageMeter();
-  if (showFeedback) {
-    elements.saveState.classList.remove("is-saving");
-    elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 已保存到本地`;
-  }
 }
 
 function scheduleSave() {
-  elements.saveState.classList.add("is-saving");
-  elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 正在保存…`;
+  hasUnsyncedChanges = true;
+  persistLocalState();
+  writeSyncMeta(serverRevision, true);
+  if (isOnlineMode) {
+    setSyncUi("syncing", "正在保存更改…");
+  } else if (IS_STATIC_HOST) {
+    setSyncUi("local");
+  } else {
+    setSyncUi("offline");
+  }
   window.clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
     saveState(true);
-  }, 420);
+  }, 520);
+}
+
+function saveState(showFeedback = false) {
+  hasUnsyncedChanges = true;
+  persistLocalState();
+  writeSyncMeta(serverRevision, true);
+  if (!isOnlineMode) {
+    setSyncUi(IS_STATIC_HOST ? "local" : "offline");
+    return Promise.resolve(false);
+  }
+  return flushRemoteSave(showFeedback);
+}
+
+async function flushRemoteSave(showFeedback = false) {
+  if (remoteSavePromise) {
+    pendingRemoteSave = true;
+    return remoteSavePromise;
+  }
+
+  remoteSavePromise = (async () => {
+    setSyncUi("syncing", "正在同步到在线存储…");
+    let conflictRetries = 0;
+
+    try {
+      while (conflictRetries < 3) {
+        const snapshot = JSON.stringify(state);
+        let response;
+        try {
+          response = await fetch(API_STATE_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ baseRevision: serverRevision, state }),
+            cache: "no-store",
+          });
+        } catch (error) {
+          isOnlineMode = false;
+          writeSyncMeta(serverRevision, true);
+          setSyncUi("offline");
+          if (showFeedback) toast("暂时无法连接服务器，笔记已保存在本机", "error");
+          return false;
+        }
+
+        const payload = await readJsonResponse(response);
+        if (response.status === 409) {
+          conflictRetries += 1;
+          if (payload?.state) {
+            state = mergeStates(state, normalizeState(payload.state));
+            serverRevision = Number(payload.revision) || 0;
+            persistLocalState();
+            refreshEditorAfterSync();
+          }
+          continue;
+        }
+
+        if (!response.ok) {
+          throw new Error(payload?.error || `服务器返回 ${response.status}`);
+        }
+
+        isOnlineMode = true;
+        serverRevision = Number(payload?.revision) || serverRevision;
+        if (JSON.stringify(state) === snapshot) {
+          hasUnsyncedChanges = false;
+        }
+        writeSyncMeta(serverRevision, hasUnsyncedChanges);
+        setSyncUi("online");
+        if (showFeedback) toast("笔记已同步到在线存储");
+        return true;
+      }
+
+      throw new Error("同步冲突次数过多，请稍后重试");
+    } catch (error) {
+      console.error("Unable to sync notes:", error);
+      isOnlineMode = false;
+      writeSyncMeta(serverRevision, true);
+      setSyncUi("error", "在线同步失败，更改已安全保存在本机");
+      if (showFeedback) toast(`同步失败：${error.message}`, "error");
+      return false;
+    } finally {
+      remoteSavePromise = null;
+      if (pendingRemoteSave || hasUnsyncedChanges) {
+        pendingRemoteSave = false;
+        if (isOnlineMode) window.setTimeout(() => flushRemoteSave(false), 0);
+      }
+    }
+  })();
+
+  return remoteSavePromise;
+}
+
+async function loadRemoteState() {
+  setSyncUi("syncing", "正在读取在线笔记…");
+  try {
+    const response = await fetch(API_STATE_URL, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`服务器返回 ${response.status}`);
+
+    const payload = await readJsonResponse(response);
+    if (!payload?.initialized) {
+      serverRevision = 0;
+      isOnlineMode = true;
+      await flushRemoteSave(false);
+      if (!hasUnsyncedChanges) setSyncUi("online");
+      return;
+    }
+
+    const remoteState = normalizeState(payload.state);
+    const syncMeta = readSyncMeta();
+    const preserveLocalChanges = hasUnsyncedChanges || Boolean(syncMeta?.dirty);
+    state = preserveLocalChanges ? mergeStates(state, remoteState) : remoteState;
+    serverRevision = Number(payload.revision) || 0;
+    isOnlineMode = true;
+
+    activeNoteId =
+      state.notes.find((note) => note.id === activeNoteId)?.id ??
+      state.notes[0]?.id ??
+      null;
+    renderAll();
+    if (activeNoteId) {
+      openNote(activeNoteId);
+    } else {
+      showEmptyState();
+    }
+
+    if (preserveLocalChanges) {
+      hasUnsyncedChanges = true;
+      await flushRemoteSave(false);
+    } else {
+      persistLocalState();
+      writeSyncMeta(serverRevision, false);
+      setSyncUi("online");
+    }
+  } catch (error) {
+    console.warn("Online notes are unavailable; using local storage:", error);
+    isOnlineMode = false;
+    setSyncUi("offline");
+  }
+}
+
+async function pullRemoteState(showFeedback = false) {
+  if (remoteSavePromise || hasUnsyncedChanges) {
+    if (showFeedback && hasUnsyncedChanges) return flushRemoteSave(true);
+    if (showFeedback) toast("当前没有需要同步的更改");
+    return false;
+  }
+  if (!isOnlineMode && !showFeedback) return false;
+
+  try {
+    const response = await fetch(API_STATE_URL, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`服务器返回 ${response.status}`);
+    const payload = await readJsonResponse(response);
+    if (!payload?.initialized) {
+      serverRevision = 0;
+      isOnlineMode = true;
+      await flushRemoteSave(showFeedback);
+      return true;
+    }
+
+    const revision = Number(payload.revision) || 0;
+    if (revision > serverRevision) {
+      state = normalizeState(payload.state);
+      serverRevision = revision;
+      activeNoteId =
+        state.notes.find((note) => note.id === activeNoteId)?.id ??
+        state.notes[0]?.id ??
+        null;
+      persistLocalState();
+      writeSyncMeta(serverRevision, false);
+      renderAll();
+      if (activeNoteId) openNote(activeNoteId);
+      else showEmptyState();
+      if (showFeedback) toast("已载入在线最新笔记");
+    } else if (showFeedback) {
+      toast("所有笔记均为最新");
+    }
+    isOnlineMode = true;
+    setSyncUi("online");
+    return true;
+  } catch (error) {
+    console.warn("Unable to refresh online notes:", error);
+    isOnlineMode = false;
+    setSyncUi("offline");
+    if (showFeedback) toast("无法读取在线笔记，请检查服务是否已启动", "error");
+    return false;
+  }
+}
+
+async function readJsonResponse(response) {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+function normalizeState(value) {
+  const fallback = createInitialState();
+  if (!value || !Array.isArray(value.notes) || !Array.isArray(value.courses)) {
+    return fallback;
+  }
+  return cleanLegacyDemoContent({
+    notes: value.notes.filter((note) => note?.id && !LEGACY_SEED_NOTE_IDS.has(note.id)),
+    courses: value.courses.filter((course) => typeof course === "string"),
+    tombstones:
+      value.tombstones && typeof value.tombstones === "object" && !Array.isArray(value.tombstones)
+        ? value.tombstones
+        : {},
+  });
+}
+
+function cleanLegacyDemoContent(value) {
+  try {
+    if (localStorage.getItem(LEGACY_CLEANUP_KEY) === "done") return value;
+    const cleaned = {
+      ...value,
+      courses: value.courses.filter((course) => !LEGACY_SEED_COURSES.has(course)),
+    };
+    localStorage.setItem(LEGACY_CLEANUP_KEY, "done");
+    return cleaned;
+  } catch {
+    return value;
+  }
+}
+
+function mergeStates(localState, remoteState) {
+  const first = normalizeState(localState);
+  const second = normalizeState(remoteState);
+  const tombstones = { ...first.tombstones, ...second.tombstones };
+
+  for (const [id, deletedAt] of Object.entries(first.tombstones)) {
+    if (!tombstones[id] || new Date(deletedAt) > new Date(tombstones[id])) {
+      tombstones[id] = deletedAt;
+    }
+  }
+  for (const [id, deletedAt] of Object.entries(second.tombstones)) {
+    if (!tombstones[id] || new Date(deletedAt) > new Date(tombstones[id])) {
+      tombstones[id] = deletedAt;
+    }
+  }
+
+  const noteMap = new Map();
+  for (const note of [...first.notes, ...second.notes]) {
+    if (!note?.id) continue;
+    const current = noteMap.get(note.id);
+    if (!current || new Date(note.updatedAt) >= new Date(current.updatedAt)) {
+      noteMap.set(note.id, note);
+    }
+  }
+
+  const notes = [...noteMap.values()].filter((note) => {
+    const deletedAt = tombstones[note.id];
+    return !deletedAt || new Date(note.updatedAt) > new Date(deletedAt);
+  });
+
+  return {
+    notes,
+    courses: [...new Set([...first.courses, ...second.courses, ...notes.map((note) => note.course).filter(Boolean)])],
+    tombstones,
+  };
+}
+
+function readSyncMeta() {
+  try {
+    return JSON.parse(localStorage.getItem(SYNC_META_KEY) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function writeSyncMeta(revision, dirty) {
+  try {
+    localStorage.setItem(
+      SYNC_META_KEY,
+      JSON.stringify({ revision, dirty, savedAt: new Date().toISOString() }),
+    );
+  } catch (error) {
+    console.warn("Unable to save sync metadata:", error);
+  }
+}
+
+function setSyncUi(status, message = "") {
+  elements.syncStatusDot.classList.remove("is-syncing", "is-offline");
+  elements.saveState.classList.remove("is-saving", "is-offline", "is-error");
+  elements.syncNowButton.disabled = IS_STATIC_HOST;
+  elements.syncNowButton.hidden = IS_STATIC_HOST;
+
+  if (status === "local") {
+    elements.storageHeadingText.textContent = "浏览器自动保存";
+    elements.syncStatusDot.title = "保存在当前浏览器";
+    elements.storageCopy.textContent =
+      "公开版为静态网站，笔记保存在当前浏览器，可随时导出备份。";
+    elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 已保存到此浏览器`;
+    return;
+  }
+
+  elements.storageHeadingText.textContent = status === "online" || status === "syncing"
+    ? "在线自动同步"
+    : "离线自动保存";
+
+  if (status === "syncing") {
+    elements.syncStatusDot.classList.add("is-syncing");
+    elements.syncStatusDot.title = "正在同步";
+    elements.storageCopy.textContent = message || "正在同步笔记…";
+    elements.saveState.classList.add("is-saving");
+    elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 正在同步…`;
+    elements.syncNowButton.disabled = true;
+    return;
+  }
+
+  if (status === "online") {
+    elements.syncStatusDot.title = "在线同步正常";
+    elements.storageCopy.textContent = "笔记已保存到在线存储，并保留本地缓存。";
+    elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 已同步到在线存储`;
+    return;
+  }
+
+  elements.syncStatusDot.classList.add("is-offline");
+  elements.syncStatusDot.title = "当前处于离线模式";
+  elements.storageHeadingText.textContent = "离线自动保存";
+  elements.storageCopy.textContent =
+    status === "error"
+      ? message || "在线同步失败，更改已安全保存在本机。"
+      : "无法连接在线服务，请运行 start-notes.cmd；内容仍会保存在本机。";
+  elements.saveState.classList.add(status === "error" ? "is-error" : "is-offline");
+  elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 已保存到本机`;
+}
+
+function refreshEditorAfterSync() {
+  const activeNote = getActiveNote();
+  renderCounts();
+  renderCourses();
+  renderNoteList();
+  if (!activeNote) return;
+  const isEditing = [elements.titleInput, elements.sectionInput, elements.contentInput].includes(
+    document.activeElement,
+  );
+  if (!isEditing) openNote(activeNote.id);
+}
+
+function startRemotePolling() {
+  if (IS_STATIC_HOST) return;
+  window.clearInterval(remotePollTimer);
+  remotePollTimer = window.setInterval(() => {
+    if (document.visibilityState !== "visible") return;
+    if (hasUnsyncedChanges) flushRemoteSave(false);
+    else pullRemoteState(false);
+  }, 15000);
 }
 
 function renderAll() {
@@ -530,8 +729,13 @@ function openNote(noteId, focusTitle = false) {
 
   const updated = formatFullDate(note.updatedAt);
   elements.updatedTime.textContent = `上次编辑 ${updated}`;
-  elements.saveState.classList.remove("is-saving");
-  elements.saveState.innerHTML = `${iconMarkup("cloud-check")} 已保存到本地`;
+  elements.saveState.classList.remove("is-saving", "is-offline", "is-error");
+  elements.saveState.innerHTML = IS_STATIC_HOST
+    ? `${iconMarkup("cloud-check")} 已保存到此浏览器`
+    : isOnlineMode
+    ? `${iconMarkup("cloud-check")} 已同步到在线存储`
+    : `${iconMarkup("cloud-check")} 已保存到本机`;
+  if (!isOnlineMode && !IS_STATIC_HOST) elements.saveState.classList.add("is-offline");
   isHydratingEditor = false;
 
   if (focusTitle) {
@@ -553,7 +757,8 @@ function createNote() {
   const preferredCourse =
     activeCourse ||
     (activeView === "all" ? state.courses[0] : state.notes.find((note) => note.favorite)?.course) ||
-    state.courses[0];
+    state.courses[0] ||
+    "未分类";
   const note = {
     id: createId(),
     title: "未命名笔记",
@@ -760,6 +965,7 @@ async function importBackup(file) {
 
     state.notes = [...uniqueImported, ...state.notes];
     state.courses = [...new Set([...state.courses, ...(payload.courses || []), ...uniqueImported.map((note) => note.course)])];
+    uniqueImported.forEach((note) => delete state.tombstones[note.id]);
     activeNoteId = uniqueImported[0]?.id ?? activeNoteId;
     saveState();
     renderAll();
@@ -792,6 +998,7 @@ function normalizeImportedNote(note) {
 function deleteActiveNote() {
   const note = getActiveNote();
   if (!note) return;
+  state.tombstones[note.id] = new Date().toISOString();
   state.notes = state.notes.filter((item) => item.id !== note.id);
   saveState();
   renderAll();
@@ -1083,6 +1290,15 @@ function bindEvents() {
   document.querySelector("#import-button").addEventListener("click", () => elements.importFile.click());
   document.querySelector("#delete-button").addEventListener("click", () => elements.deleteDialog.showModal());
   document.querySelector("#favorite-button").addEventListener("click", toggleFavorite);
+  elements.syncNowButton.addEventListener("click", async () => {
+    if (IS_STATIC_HOST) return;
+    window.clearTimeout(saveTimer);
+    if (hasUnsyncedChanges) {
+      await flushRemoteSave(true);
+    } else {
+      await pullRemoteState(true);
+    }
+  });
 
   elements.importFile.addEventListener("change", (event) => importBackup(event.target.files[0]));
   elements.sortSelect.addEventListener("change", renderNoteList);
@@ -1195,7 +1411,6 @@ function bindEvents() {
       event.preventDefault();
       window.clearTimeout(saveTimer);
       saveState(true);
-      toast("笔记已保存");
     }
     if (modifier && event.key === "Enter") {
       event.preventDefault();
@@ -1210,6 +1425,29 @@ function bindEvents() {
 
   window.addEventListener("beforeunload", () => {
     window.clearTimeout(saveTimer);
-    saveState();
+    persistLocalState();
+    writeSyncMeta(serverRevision, hasUnsyncedChanges);
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    persistLocalState();
+    writeSyncMeta(serverRevision, hasUnsyncedChanges);
+    if (document.visibilityState === "hidden" && isOnlineMode && hasUnsyncedChanges) {
+      flushRemoteSave(false);
+    }
+  });
+
+  window.addEventListener("online", () => {
+    if (IS_STATIC_HOST) return;
+    if (hasUnsyncedChanges) flushRemoteSave(false);
+    else pullRemoteState(false);
+  });
+
+  window.addEventListener("offline", () => {
+    if (IS_STATIC_HOST) return;
+    isOnlineMode = false;
+    persistLocalState();
+    writeSyncMeta(serverRevision, hasUnsyncedChanges);
+    setSyncUi("offline");
   });
 }
