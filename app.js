@@ -484,7 +484,6 @@ async function publishToGitHub() {
       throw new Error(result?.message || `发布失败（${publishResponse.status}）`);
     }
 
-    sessionStorage.removeItem(PUBLISH_TOKEN_KEY);
     setSyncUi("published");
     toast("笔记已发布，GitHub Pages 约 1 分钟后更新");
     return true;
